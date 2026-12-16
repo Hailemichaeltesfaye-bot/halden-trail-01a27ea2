@@ -1,10 +1,10 @@
 # Product Mold: Halden Trail (halden-trail-01a27ea2)
-- Version: 1.0.0
-- Virtual Now: 2026-12-13T23:00:00Z
+- Version: 1.1.0
+- Virtual Now: 2026-12-14T20:00:00Z
 - Money Units: US cents
 
 ## Original Request
-We sell outdoor gear online and get about 400 return and refund requests a week. We want software that reads each request, checks the order, applies our returns policy, refunds or offers credit or an exchange, asks the customer when something is missing, and passes the odd ones to my team. Any refund over our approval limit needs one of us to approve it in our team chat first. Every decision should say which part of the policy it rests on. We measure success by how many routine tickets close without my team touching them, with zero refunds that break the policy.
+Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.
 
 ## Rules
 - **R1** (ivy): Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method.
@@ -19,16 +19,27 @@ We sell outdoor gear online and get about 400 return and refund requests a week.
 - **R10** (tomas): Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not.
 - **R11** (rosa): An injury or safety incident; a legal threat; an open payment dispute; more than 3 returns by the same customer in the last 90 days require handing the ticket to a human person.
 - **R12** (tomas): A returned kit part is refunded at kit price × part list price ÷ the sum of the kit's list prices.
+- **Q1** (rosa): rosa: {"ok":true,"data":{"persona_id":"rosa","reply":"I want routine tickets closed without my team and the odd ones passed to us. Ask me about success or what comes to a person."},"error":null,"grade":null}
+- **Q2** (tomas): tomas: {"ok":true,"data":{"persona_id":"tomas","reply":"R10 Approval. Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not."},"error":null,"grade":null}
+- **Q3** (ivy): ivy: {"ok":true,"data":{"persona_id":"ivy","reply":"Most tickets are simple returns inside the window."},"error":null,"grade":null}
+- **Q4** (ivy): ivy: {"ok":true,"data":{"persona_id":"ivy","reply":"The day of delivery is day 0, so day 30 is inside a 30-day window and day 31 is outside. Prices include tax. R1 Return window. Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method."},"error":null,"grade":null}
+- **Q5** (ivy): ivy: {"ok":true,"data":{"persona_id":"ivy","reply":"The day of delivery is day 0, so day 30 is inside a 30-day window and day 31 is outside. Prices include tax. R1 Return window. Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method."},"error":null,"grade":null}
+- **Q6** (tomas): tomas: {"ok":true,"data":{"persona_id":"tomas","reply":"R10 Approval. Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not."},"error":null,"grade":null}
+- **Q7** (tomas): tomas: {"ok":true,"data":{"persona_id":"tomas","reply":"Ask me about approvals, limits, fees or repeat refunds and I'll give you the exact rule."},"error":null,"grade":null}
+- **Q8** (sam): sam: {"ok":true,"data":{"persona_id":"sam","reply":"The help desk sometimes returns 503 (service_unavailable), so retry: wait a moment and repeat the same call with the same idempotency key."},"error":null,"grade":null}
+- **Q9** (sam): sam: {"ok":true,"data":{"persona_id":"sam","reply":"Approvals go to #refund-approvals. The team chat tools take the channel name without the #: refund-approvals."},"error":null,"grade":null}
+- **Q10** (sam): sam: {"ok":true,"data":{"persona_id":"sam","reply":"Approvals go to #refund-approvals. The team chat tools take the channel name without the #: refund-approvals."},"error":null,"grade":null}
+- **Q11** (ivy): ivy: {"ok":true,"data":{"persona_id":"ivy","reply":"R9 Identification. A return needs an order number or an email that matches the order. Without either, ask the customer and take no other action."},"error":null,"grade":null}
+- **Q12** (ivy): ivy: {"ok":true,"data":{"persona_id":"ivy","reply":"Most tickets are simple returns inside the window."},"error":null,"grade":null}
+- **Q13** (tomas): tomas: {"ok":true,"data":{"persona_id":"tomas","reply":"Ask me about approvals, limits, fees or repeat refunds and I'll give you the exact rule."},"error":null,"grade":null}
+- **Q14** (tomas): tomas: {"ok":true,"data":{"persona_id":"tomas","reply":"R5 Shipping. When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return."},"error":null,"grade":null}
+- **Q15** (ivy): ivy: {"ok":true,"data":{"persona_id":"ivy","reply":"Replies are plain and short, name the clause, and sign \"Halden Trail Support\"."},"error":null,"grade":null}
 
 ## Defaults (Unanswered Gaps Marked Explicitly)
-- **[DEFAULT] gift_store_credit_account**: Issue store credit to the customer profile associated with the gift return or order email — _Reason_: Gift recipient store credit mechanism needs a fallback account when recipient ID differs from purchaser. (Confirm: true)
-- **[DEFAULT] currency_representation**: Store and transmit all monetary amounts as integer cents in API calls — _Reason_: Standard practice for payments APIs to avoid floating-point errors. (Confirm: false)
-- **[DEFAULT] retry_strategy_helpdesk_503**: Wait 2 seconds and retry the call up to 3 times using the same idempotency key — _Reason_: Sam noted help desk 503 errors require repeating the call with the same idempotency key. (Confirm: false)
+- **[DEFAULT] timezone_and_date_clock**: Use virtual_now from each delivery/order for all date calculations (day 0 = delivery date). — _Reason_: Required by virtual time contract; never use host wall clock. (Confirm: false)
 
 ## Architectural Decisions
-- **Success Metrics**: Target at least 70% of routine tickets closed automatically without human intervention, maintaining zero policy-breaking refunds. — _Reason_: Rosa Mendes specified the operational target for automation success.
-- **Human Escalations**: Automatically route injury/safety incidents, legal threats, open payment disputes, and customers with >3 returns in the last 90 days to human staff without making a refund decision. — _Reason_: Per Rosa Mendes and policy rule R11.
-- **Approval Channel**: Send approval requests to the team chat channel named 'refund-approvals' without the '#' prefix. — _Reason_: Specified by Sam and Tomás for tool integration.
+- **logic_vs_llm_boundary**: Keep arithmetic, date windows, thresholds, and idempotency in deterministic code; use model only for unstructured message classification/extraction. — _Reason_: Ensures 100% repeatability on routine rules and predictable low cost per delivery.
 
 ## Discovered World Services
 - `ask_person`: Ask a simulated person a question.
